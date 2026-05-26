@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO APP</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link rel="icon" href="../favicon-32x32.png" type="image/x-icon">
+</head>
+<body>
+
+  <!-- If user is not logged in -->
+  {% if not logged_in %}
+    <div class="user-blocks-login-register">
+      <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+      <a href="{{ url_for('register') }}" class="register-btn">Register</a>
+    </div>
+  {% endif %}
+
+  <!-- If user is logged in -->
+  {% if logged_in %}
+
+    
+    <!-- Navbar -->
+    <div class="navbar">
+      <img class="navbar-icon" src="https://cdn-icons-png.flaticon.com/128/7739/7739845.png" alt="App Icon">
+      <a class="log-out-btn" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+
+    <!-- Add Task -->
+    <div class="add-block">
+      <a class="add">Add a new task</a>
+    </div>
+    
+
+
+    
+
+    <!-- Modal edit -->
+    <form action="{{ url_for('edit') }}" method="post" class="modal-form">
+        <div class="modal-content">
+          <label class="modal-label" for="modal-text" id="modal-label"></label>
+          <input class="modal-inputs" name="modal-text" type="text" id="modal-text">
+
+          <label class="modal-label" for="modal-author">Task author</label>
+          <input class="modal-inputs" type="text" name="modal-author" id="modal-author" onclick="alert('Can`t change author name')">
+          
+            <div style="height: 8px;"></div>
+
+          <div class="modal-times">
+            <div class="m-time-col">
+              <label class="modal-label" for="modal-date" >Due date</label>
+              <input class="modal-inputs" type="date" name="modal-date" id="modal-date">
+
+              
+            </div>
+
+            <div class="m-time-col">
+              <label class="modal-label" for="modal-time">Due time</label>
+              <input class="modal-inputs" type="time" name="modal-time" id="modal-time">
+            </div>
+            
+          </div>
+
+          <label class="modal-label" for="modal-priority">Priority</label>
+          <select name="modal-priority" id="modal-priority">
+            <option value="1">High</option>
+            <option value="2">Medium</option>
+            <option value="3">Low</option>
+          </select>
+          
+          
+        </div>
+
+        <div class="modal-btns">
+         <button class="submit-btn" type="submit"></button>
+         <button type="button" class="close-btn" onclick="closeModal()">Cancel</button> 
+        </div>
+        <input type="text" name="modal-id" id="modal-id">
+
+       
+        
+    </form>
+
+    <!-- Tasks -->
+    {% for task in tasks %}
+      {% if task.done%}
+      <div class="block done-block">
+        {% else %}
+      <div class="block ">
+        {% endif%}
+
+      
+
+        
+        <div class="block-content">
+              <div class="block-text">
+                <div class="block-text-main">{{ task.name }}</div>
+                <p class="block-text-author"><i>Author: {{ task.author }}</i></p>
+
+                {% if task.priority==1 %}
+                  <span class="priority high">Now</span>
+                {% elif task.priority==2 %}
+                  <span class="priority medium">Soon</span>
+                {% else %}
+                  <span class="priority low">Later</span>
+                {% endif %}
+              </div>
+              <div class="block-buttons">
+          
+            <div class="options-div">
+              <button class="options-btn btn" onclick="openOptions.call(this)">
+                <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-adjustments-alt"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 8h4v4h-4z" /><path d="M6 4l0 4" /><path d="M6 12l0 8" /><path d="M10 14h4v4h-4z" /><path d="M12 4l0 10" /><path d="M12 18l0 2" /><path d="M16 5h4v4h-4z" /><path d="M18 4l0 1" /><path d="M18 9l0 11" /></svg> Options
+              </button>
+
+              <div class="options-div-inner">
+
+                <div class="modal-x-sm-outer">
+                  <div class="x-btn" onclick="closeOptions()"></div>
+                </div>
+
+
+                <a class="edit-btn btn" onclick="openModal('{{task.id}}','{{task.name}}','{{task.author}}','edit','{{task.endDate}}','{{task.endTime}}','{{task.priority}}')">
+            <svg  xmlns="http://www.w3.org/2000/svg"  width="16"  height="16"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-pencil"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></svg>
+            Edit</a>
+                <a class="delete-btn btn" href="{{ url_for('delete', id=task.id) }}">
+            <svg  xmlns="http://www.w3.org/2000/svg"  width="16"  height="16"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-check"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10" /></svg>
+            Delete</a>
+              </div>
+            </div>
+
+            
+
+            <form action="{{url_for('check', id=task.id)}}" method="post">
+              <button class="done-btn btn" type="submit" onclick="taskDone(this)">{% if task.done %}
+                                            <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-x"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg> Mark as Undone
+                                          {% else %}
+                                          
+
+
+                                          <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-checks"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 12l5 5l10 -10" /><path d="M2 12l5 5m5 -5l5 -5" /></svg> Mark as done
+                                          {% endif %}
+            </button>
+            </form>
+
+            
+            
+              </div>
+        </div>
+
+        
+                                  
+
+        <div class="block-overlay">
+           <div class="task-due-box">Task created: <div class="times-accent"> <span class="task-due-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M15.098 12.634L13 11.423V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.866l2.598 1.5a1 1 0 1 0 1-1.732ZM12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8a8.01 8.01 0 0 1-8 8Z"></path></svg>  
+            {{task.postTime}}</span>   ;  <span class="task-due-inner"> <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 384 432"><path fill="#ffffff" d="M299 240v107H192V240h107zM277 5h43v43h21q18 0 30.5 12.5T384 91v298q0 18-12.5 30.5T341 432H43q-18 0-30.5-12.5T0 389V91q0-18 12.5-30.5T43 48h21V5h43v43h170V5zm64 384V155H43v234h298z"></path></svg> {{task.postDate}}</span></div></div>
+
+
+           <div class="task-due-box">Task due:  <div class="task-due times-accent"> {% if task.endDate and task.endTime %} 
+                                           <span class="task-due-inner"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M15.098 12.634L13 11.423V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.866l2.598 1.5a1 1 0 1 0 1-1.732ZM12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8a8.01 8.01 0 0 1-8 8Z"></path></svg> {{task.endTime[0]+task.endTime[1]+":"+task.endTime[2]+task.endTime[3]}}
+                                            </span>          
+                                            ;
+                                            <span class="task-due-inner">
+                                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 384 432"><path fill="#ffffff" d="M299 240v107H192V240h107zM277 5h43v43h21q18 0 30.5 12.5T384 91v298q0 18-12.5 30.5T341 432H43q-18 0-30.5-12.5T0 389V91q0-18 12.5-30.5T43 48h21V5h43v43h170V5zm64 384V155H43v234h298z"></path></svg>
+
+                                              {{ format_date(task.endDate) }}
+                                            </span> 
+                                            
+                                                {% elif task.endDate %}
+                                                              <span class="task-due-inner">
+                                                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 384 432"><path fill="#ffffff" d="M299 240v107H192V240h107zM277 5h43v43h21q18 0 30.5 12.5T384 91v298q0 18-12.5 30.5T341 432H43q-18 0-30.5-12.5T0 389V91q0-18 12.5-30.5T43 48h21V5h43v43h170V5zm64 384V155H43v234h298z"></path></svg>
+
+                                                              {{ format_date(task.endDate) }}
+                                                            </span>
+                                                {% elif task.endTime %}
+                                                            <span class="task-due-inner"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M15.098 12.634L13 11.423V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.866l2.598 1.5a1 1 0 1 0 1-1.732ZM12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8a8.01 8.01 0 0 1-8 8Z"></path></svg> {{task.endTime[0]+task.endTime[1]+":"+task.endTime[2]+task.endTime[3]}}
+                                                            </span> 
+                                                {% else %}
+                                                      No due date
+                                                {% endif%} 
+                        </div> 
+                      </div>
+        </div>
+        
+        
+
+        
+      </div>
+    {% endfor %}
+  {% endif %}
+  <button id="scrollBtn" onclick='window.scrollTo({top: 0, behavior: "smooth"});'>
+    <!-- ↑ -->
+     <svg xmlns="http://www.w3.org/2000/svg"
+     width="32" height="32" viewBox="0 0 24 24"
+     fill="none" stroke="#000000" stroke-width="2"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+  <path d="M12 19V5"/>
+  <path d="M5 12l7-7 7 7"/>
+</svg>
+
+
+
+  </button>
+  
+
+  
+
+<script>
+ document.getElementsByClassName("add")[0].addEventListener("click", function() {
+    openModal(0,0, "{{current_user}}", "add");
+  });
+
+</script>
+
+<script src="../static/script.js"></script>
+</body>
+</html>
